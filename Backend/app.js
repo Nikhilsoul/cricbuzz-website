@@ -13,9 +13,17 @@ const userLogin = require('./Api/Routes/userLogin')
 
 const { default: mongoose } = require('mongoose')
 
-const db = 'mongodb+srv://AeshaBhavsar:vUzajAAhS3nb3U0P@cluster0.ahc1z.mongodb.net/cricbuzz?retryWrites=true&w=majority&appName=Cluster0'
-mongoose.connect(db).then(() => console.log( 'Database Connected' ))
-.catch(err => console.log( err ));
+const db = process.env.MONGO_URI || 'mongodb://localhost:27017/cricbuzz'
+
+mongoose.connect(db, {
+  serverSelectionTimeoutMS: 5000,
+}).then(() => {
+  console.log('✅ Database Connected Successfully');
+})
+.catch(err => {
+  console.error('❌ Database Connection Error:', err.message);
+  console.log('⚠️  Make sure MongoDB is running locally or update MONGO_URI in environment variables');
+});
 
 app.use(cors(
     {

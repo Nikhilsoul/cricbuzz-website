@@ -18,15 +18,15 @@ interface User {
 export class ApiServiceService {
   private loggedInKey = 'loggedIn'
 
-  baseUrl:string = "http://localhost:8080/livescores"
-  playerUrl:string = "http://localhost:8080/players"
-  pointTableUrl:string = "http://localhost:8080/pointtable"
-  matchesUrl:string = "http://localhost:8080/matches"
-  t20Url:string = "http://localhost:8080/t20"
-  testUrl:string = "http://localhost:8080/test"
-  odiUrl:string = "http://localhost:8080/odi"
+  baseUrl:string = "http://localhost:3002/livescores"
+  playerUrl:string = "http://localhost:3002/players"
+  pointTableUrl:string = "http://localhost:3002/pointtable"
+  matchesUrl:string = "http://localhost:3002/matches"
+  t20Url:string = "http://localhost:3002/t20"
+  testUrl:string = "http://localhost:3002/test"
+  odiUrl:string = "http://localhost:3002/odi"
 
-  userLoginAPI:string = "http://localhost:8080"
+  userLoginAPI:string = "http://localhost:3002"
 
   constructor(private http : HttpClient , public router:Router , private jwtHelper: JwtHelperService) { }
 

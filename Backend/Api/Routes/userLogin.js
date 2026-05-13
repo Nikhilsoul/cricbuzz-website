@@ -40,10 +40,19 @@ router.post("/signup", async (req, res) => {
     await newUser.save()
     res.status(201).json({message : 'User created successfully.'})
     
+    // Send email asynchronously - don't wait for it
+    sendWelcomeEmail(name, email).catch(err => {
+      console.log('Email sending failed:', err.message);
+    });
+    
   } catch (err) {
+    console.log('Signup error:', err);
     res.status(500).json({ message: 'Server error' });
   }
+});
 
+// Separate function to handle email sending
+async function sendWelcomeEmail(name, email) {
   let htmlContent = ` <html>
       <head>
         <style>
@@ -85,7 +94,7 @@ router.post("/signup", async (req, res) => {
           <img src="cid:cricbuzzImage" class="header-image" alt="Header Image">
         </div>
         <div class="content">
-          <b>Hello ${req.body.name} ,</b><br>
+          <b>Hello ${name} ,</b><br>
           <br>
           You have successfully signed up...!<br>
           <i>Welcome to Cricubuzz web and enjoy the websites looks and features.</i>
@@ -96,35 +105,44 @@ router.post("/signup", async (req, res) => {
       </body>
     </html>`
 
-  const transporter = nodemailer.createTransport({
-    service: "Gmail",
-    secure: true,
-    port: 465,
-    auth: {
-      user: "yashbhavsar1530@gmail.com",
-      pass: "yztcnlnnwrxrwkta",
-    },
-  });
-  
-  var info = transporter.sendMail({
-    from:'"Cricbuzz 🏏🤾"<yashbhavsar1530@gmail.com>',
-    to: req.body.email,
-    subject: "Successfully Signup Confirmation Cricbuzz.",
-    html: htmlContent,
-    attachments: [
-      {
-        filename: "cb1.png",
-        content: svgData,
-        contentType: "image/svg+xml",
-        cid: "cricbuzzImage",
-      },
-    ],
-  });
-  console.log(
-    `From Submitted successfully..! Please check ${(await info).messageId}`
-  );
+  try {
+    let svgData = null;
+    try {
+      svgData = fs.readFileSync(dirName);
+    } catch (e) {
+      console.log('Image file not found, sending email without image');
+    }
 
-});
+    const transporter = nodemailer.createTransport({
+      service: "Gmail",
+      secure: true,
+      port: 465,
+      auth: {
+        user: "yashbhavsar1530@gmail.com",
+        pass: "yztcnlnnwrxrwkta",
+      },
+    });
+    
+    const attachments = svgData ? [{
+      filename: "cb1.png",
+      content: svgData,
+      contentType: "image/svg+xml",
+      cid: "cricbuzzImage",
+    }] : [];
+
+    const info = await transporter.sendMail({
+      from:'"Cricbuzz 🏏🤾"<yashbhavsar1530@gmail.com>',
+      to: email,
+      subject: "Successfully Signup Confirmation Cricbuzz.",
+      html: htmlContent,
+      attachments: attachments,
+    });
+    console.log(`Email sent successfully to ${email}. Message ID: ${info.messageId}`);
+  } catch (err) {
+    console.log('Failed to send email:', err.message);
+    // Don't throw - email is optional
+  }
+}
 
 router.post('/login' , async (req,res)=>{
   const {email,password} = req.body;
